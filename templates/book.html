@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book Details</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; background: #f3f5fb; color: #222; }
+  header { background: #1f3c88; color: #fff; padding: 16px 20px; }
+  header a { color: #fff; }
+  main { padding: 16px 20px; max-width: 700px; margin: auto; }
+  .card { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 18px; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  button { background: #1f3c88; color: #fff; border: 0; padding: 10px 16px; border-radius: 6px; cursor: pointer; }
+  button.green { background: #1a8f3c; }
+  input { padding: 9px; border: 1px solid #bbb; border-radius: 6px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e3e3e3; }
+  .ok { color: #1a8f3c; font-weight: bold; }
+  .no { color: #c0392b; font-weight: bold; }
+  .msg { background: #fff3cd; padding: 10px; border-radius: 6px; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+<header><a href="/">&larr; Home</a> &nbsp; <b>Book Details</b></header>
+<main>
+
+  {% with messages = get_flashed_messages() %}
+    {% for m in messages %}<div class="msg">{{ m }}</div>{% endfor %}
+  {% endwith %}
+
+  <div class="card">
+    <h2 style="margin-top:0">{{ b.title }}</h2>
+    <p><b>Book ID:</b> {{ b.book_id }}</p>
+    <p><b>Author:</b> {{ b.author }}</p>
+    <p><b>Status:</b>
+      {% if b.available %}<span class="ok">Available</span>
+      {% else %}<span class="no">Borrowed</span>{% endif %}
+    </p>
+  </div>
+
+  {% if b.available %}
+  <div class="card">
+    <h3 style="margin-top:0">Borrow this book</h3>
+    <form method="POST" action="/borrow">
+      <input type="hidden" name="book_id" value="{{ b.book_id }}">
+      <input name="student_id" placeholder="Student ID (e.g. STU001)" required>
+      <button type="submit">Confirm Borrow</button>
+    </form>
+  </div>
+  {% else %}
+  <div class="card">
+    <h3 style="margin-top:0">Currently with</h3>
+    {% if current %}
+      <p>{{ current.name }} ({{ current.student_id }}) &mdash; since {{ current.borrow_date }}</p>
+    {% endif %}
+    <form method="POST" action="/return">
+      <input type="hidden" name="book_id" value="{{ b.book_id }}">
+      <button class="green" type="submit">Return Book</button>
+    </form>
+  </div>
+  {% endif %}
+
+  <div class="card">
+    <h3 style="margin-top:0">Borrow history</h3>
+    <table>
+      <tr><th>Student</th><th>Borrowed</th><th>Returned</th></tr>
+      {% for h in history %}
+      <tr>
+        <td>{{ h.name }} ({{ h.student_id }})</td>
+        <td>{{ h.borrow_date }}</td>
+        <td>{{ h.return_date if h.return_date else "Not yet" }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="3">No history yet.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</main>
+</body>
+</html>

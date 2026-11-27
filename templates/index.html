@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Library System</title>
+<script src="https://unpkg.com/html5-qrcode"></script>
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; background: #f3f5fb; color: #222; }
+  header { background: #1f3c88; color: #fff; padding: 16px 20px; }
+  main { padding: 16px 20px; max-width: 1000px; margin: auto; }
+  .card { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 18px; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  h2 { margin-top: 0; }
+  button { background: #1f3c88; color: #fff; border: 0; padding: 10px 16px; border-radius: 6px; cursor: pointer; }
+  input { padding: 9px; border: 1px solid #bbb; border-radius: 6px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e3e3e3; vertical-align: middle; }
+  img.qr { width: 90px; height: 90px; }
+  .ok { color: #1a8f3c; font-weight: bold; }
+  .no { color: #c0392b; font-weight: bold; }
+  .msg { background: #fff3cd; padding: 10px; border-radius: 6px; margin-bottom: 14px; }
+  #reader { width: 100%; max-width: 360px; }
+</style>
+</head>
+<body>
+<header><h1 style="margin:0">Smart Library Management System</h1></header>
+<main>
+
+  {% with messages = get_flashed_messages() %}
+    {% for m in messages %}<div class="msg">{{ m }}</div>{% endfor %}
+  {% endwith %}
+
+  <div class="card">
+    <h2>Scan QR</h2>
+    <button onclick="startScan()">Open Camera Scanner</button>
+    <button onclick="stopScan()" style="background:#777">Stop</button>
+    <div id="reader" style="margin-top:12px"></div>
+    <p style="font-size:13px;color:#666">
+      Tip: you can also scan with your phone's normal camera app, it opens the page directly.
+    </p>
+    <hr>
+    <p>Or type an ID manually:</p>
+    <input id="manualId" placeholder="STU001 or BK001">
+    <button onclick="goManual()">Open</button>
+  </div>
+
+  <div class="card">
+    <h2>Students (ID QR codes)</h2>
+    <table>
+      <tr><th>QR</th><th>ID</th><th>Name</th><th>Department</th><th>Year</th></tr>
+      {% for s in students %}
+      <tr>
+        <td><img class="qr" src="/qr/student/{{ s.student_id }}.png" alt="QR"></td>
+        <td><a href="/student/{{ s.student_id }}">{{ s.student_id }}</a></td>
+        <td>{{ s.name }}</td>
+        <td>{{ s.department }}</td>
+        <td>{{ s.year }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Books (QR for every book)</h2>
+    <table>
+      <tr><th>QR</th><th>ID</th><th>Title</th><th>Author</th><th>Status</th></tr>
+      {% for b in books %}
+      <tr>
+        <td><img class="qr" src="/qr/book/{{ b.book_id }}.png" alt="QR"></td>
+        <td><a href="/book/{{ b.book_id }}">{{ b.book_id }}</a></td>
+        <td>{{ b.title }}</td>
+        <td>{{ b.author }}</td>
+        <td>{% if b.available %}<span class="ok">Available</span>{% else %}<span class="no">Borrowed</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+</main>
+
+<script>
+  let scanner = null;
+
+  function startScan() {
+    if (scanner) return;
+    scanner = new Html5Qrcode("reader");
+    scanner.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: 220 },
+      function (text) {
+        if (text.indexOf(window.location.origin) === 0) {
+          stopScan();
+          window.location.href = text;
+        } else {
+          alert("This QR is not from our library system.");
+        }
+      }
+    ).catch(function (err) {
+      alert("Camera could not start: " + err);
+      scanner = null;
+    });
+  }
+
+  function stopScan() {
+    if (scanner) {
+      scanner.stop().then(function () { scanner.clear(); scanner = null; });
+    }
+  }
+
+  function goManual() {
+    const id = document.getElementById("manualId").value.trim().toUpperCase();
+    if (id.startsWith("STU")) window.location.href = "/student/" + id;
+    else if (id.startsWith("BK")) window.location.href = "/book/" + id;
+    else alert("ID should start with STU or BK");
+  }
+</script>
+</body>
+</html>

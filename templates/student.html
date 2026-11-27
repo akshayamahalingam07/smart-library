@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Details</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; background: #f3f5fb; color: #222; }
+  header { background: #1f3c88; color: #fff; padding: 16px 20px; }
+  header a { color: #fff; }
+  main { padding: 16px 20px; max-width: 700px; margin: auto; }
+  .card { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 18px; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e3e3e3; }
+  .big { font-size: 28px; font-weight: bold; color: #1f3c88; }
+  .msg { background: #fff3cd; padding: 10px; border-radius: 6px; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+<header><a href="/">&larr; Home</a> &nbsp; <b>Student Details</b></header>
+<main>
+
+  {% with messages = get_flashed_messages() %}
+    {% for m in messages %}<div class="msg">{{ m }}</div>{% endfor %}
+  {% endwith %}
+
+  <div class="card">
+    <h2 style="margin-top:0">{{ s.name }}</h2>
+    <p><b>Student ID:</b> {{ s.student_id }}</p>
+    <p><b>Department:</b> {{ s.department }}</p>
+    <p><b>Year:</b> {{ s.year }}</p>
+    <p><b>Email:</b> {{ s.email }}</p>
+  </div>
+
+  <div class="card">
+    <p>Books currently borrowed</p>
+    <div class="big">{{ borrowed|length }} / {{ max_books }}</div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Currently borrowed books</h3>
+    <table>
+      <tr><th>Book</th><th>Borrowed on</th></tr>
+      {% for b in borrowed %}
+      <tr>
+        <td><a href="/book/{{ b.book_id }}">{{ b.title }}</a> <small>({{ b.book_id }})</small></td>
+        <td>{{ b.borrow_date }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="2">No books borrowed right now.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Full history (borrowed / returned)</h3>
+    <table>
+      <tr><th>Book</th><th>Borrowed</th><th>Returned</th></tr>
+      {% for h in history %}
+      <tr>
+        <td>{{ h.title }}</td>
+        <td>{{ h.borrow_date }}</td>
+        <td>{{ h.return_date if h.return_date else "Not yet" }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="3">No history yet.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</main>
+</body>
+</html>
