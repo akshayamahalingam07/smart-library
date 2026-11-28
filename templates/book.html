@@ -19,6 +19,9 @@
   .no { color: #c0392b; font-weight: bold; }
   .msg { background: #fff3cd; padding: 10px; border-radius: 6px; margin-bottom: 14px; }
 </style>
+<link rel="manifest" href="/static/manifest.json">
+<meta name="theme-color" content="#4a3f9f">
+<link rel="apple-touch-icon" href="/static/icon-192.png">
 </head>
 <body>
 <header><a href="/">&larr; Home</a> &nbsp; <b>Book Details</b></header>
@@ -76,5 +79,12 @@
     </table>
   </div>
 </main>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("/sw.js");
+    });
+  }
+</script>
 </body>
 </html>

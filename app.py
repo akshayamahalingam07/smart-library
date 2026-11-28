@@ -213,6 +213,13 @@ def qr(kind, item_id):
     buf.seek(0)
     return send_file(buf, mimetype="image/png")
 
+    
+@app.route("/sw.js")
+def service_worker():
+    resp = send_file("static/sw.js", mimetype="application/javascript")
+    resp.headers["Service-Worker-Allowed"] = "/"
+    resp.headers["Cache-Control"] = "no-cache"
+    return resp
 
 if __name__ == "__main__":
     app.run(debug=True, port=5000)

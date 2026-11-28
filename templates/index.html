@@ -21,6 +21,9 @@
   .msg { background: #fff3cd; padding: 10px; border-radius: 6px; margin-bottom: 14px; }
   #reader { width: 100%; max-width: 360px; }
 </style>
+<link rel="manifest" href="/static/manifest.json">
+<meta name="theme-color" content="#4a3f9f">
+<link rel="apple-touch-icon" href="/static/icon-192.png">
 </head>
 <body>
 <header><h1 style="margin:0">Smart Library Management System</h1></header>
@@ -111,6 +114,13 @@
     if (id.startsWith("STU")) window.location.href = "/student/" + id;
     else if (id.startsWith("BK")) window.location.href = "/book/" + id;
     else alert("ID should start with STU or BK");
+  }
+</script>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("/sw.js");
+    });
   }
 </script>
 </body>
